@@ -1,0 +1,114 @@
+---
+layout: post
+title: "I just started using Lima VM, and it is awesome"
+date: 2026-12-08
+description: How I finally got a hassle-free Linux VM on my Mac, for HPC-style testing and for sandboxing coding agents
+tags: lima linux macos agents
+categories: tools
+---
+
+For a while now, I have wanted a simple Linux VM on my Mac. My research code (TaskVine, Floability) runs on HPC frontends, and half my day is asking "will this work on the cluster?" I wanted something that feels like a login node to test on first.
+
+I used Docker with `docker run -it`, and later VS Code devcontainers, mostly because I already had them installed. They worked, but never felt like a real machine. Installed packages disappeared with the container. There was no systemd or sshd. Ports had to be decided upfront.
+
+I also started using coding agents more, and didn't want them touching my whole home folder.
+
+I asked Claude what my options were, and it pointed me to [Lima](https://lima-vm.io). I had heard the name but never tried it. Two minutes after installing, I had an Ubuntu VM.
+
+## Getting started
+
+```bash
+brew install lima
+limactl start --name=ubuntu-vm --cpus=4 --memory=8 template://ubuntu-lts
+limactl shell ubuntu-vm
+```
+
+The first start downloads the image and takes a minute or two. After that it boots in seconds.
+
+Commands I use every day:
+
+```bash
+limactl list               # all VMs and their status
+limactl stop ubuntu-vm     # shut down, everything is kept
+limactl start ubuntu-vm    # boot again
+limactl delete ubuntu-vm   # remove completely
+```
+
+Stopping a VM keeps everything. My packages and conda environments are still there the next day.
+
+## Testing research code
+
+By default, Lima mounts your Mac home folder read-only. I made my project folder writable by editing the VM config once:
+
+```bash
+limactl stop ubuntu-vm
+limactl edit ubuntu-vm
+```
+
+```yaml
+mounts:
+  - location: "~/projects"
+    writable: true
+```
+
+```bash
+limactl start ubuntu-vm
+```
+
+`~/projects` now shows up at the same path inside the VM. I edit on the Mac and run in Linux.
+
+Inside the VM, I installed Miniforge and created an environment once:
+
+```bash
+conda create -n tv -c conda-forge python ndcctools
+conda activate tv
+```
+
+I didn't expect this: ports forward automatically. I started Jupyter in the VM, opened `localhost:8888` on my Mac, and it was there. Same with my TaskVine manager.
+
+```bash
+jupyter lab --no-browser --port 8888
+```
+
+For VS Code, I added one line to the top of `~/.ssh/config`:
+
+```
+Include ~/.lima/*/ssh.config
+```
+
+Then **Remote-SSH: Connect to Host** and pick `lima-ubuntu-vm`. The editor runs on my Mac. The terminal and Python run in the VM.
+
+## Sandboxing coding agents
+
+I keep a separate VM for agents. It can only see one folder on my Mac.
+
+```bash
+mkdir -p ~/agent-work
+limactl start --name=agentbox --cpus=2 --memory=4 \
+  --mount-only ~/agent-work:w template://ubuntu-lts
+```
+
+`--mount-only` replaces the default home mount. `:w` makes the folder writable.
+
+Inside the VM:
+
+```bash
+limactl shell agentbox
+curl -fsSL https://claude.ai/install.sh | bash
+cd ~/agent-work/my-project
+claude
+```
+
+I let the agent install packages and break things. That is the whole point. I'd rather it break a VM than my laptop. If it makes a mess, I reset the VM:
+
+```bash
+limactl factory-reset agentbox
+```
+
+My work in `~/agent-work` lives on the Mac, so it survives the reset.
+
+Two caveats. The VM still has network access. And the agent can still change or delete files in the shared folder, so I use git there.
+
+---
+
+I still use containers for reproducible environments. But for testing and for agents, Lima is now my default. I wish I had tried it sooner. If you want WSL on a Mac, give it a try.
