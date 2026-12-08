@@ -2,16 +2,18 @@
 layout: post
 title: "I just started using Lima VM, and it is awesome"
 date: 2026-12-08
-description: How I finally got a hassle-free Linux VM on my Mac, for HPC-style testing and for sandboxing coding agents
+description: How I use a Linux VM on my Mac to sandbox coding agents and test HPC research code
 tags: lima linux macos agents
 categories: tools
 ---
 
-For a while now, I have wanted a simple Linux VM on my Mac. My research code (TaskVine, Floability) runs on HPC frontends, and half my day is asking "will this work on the cluster?" I wanted something that feels like a login node to test on first.
+For a while now, I have wanted a simple Linux VM on my Mac for two jobs that containers never handled quite the way I wanted.
 
-I used Docker with `docker run -it`, and later VS Code devcontainers, mostly because I already had them installed. They worked, but never felt like a real machine. Installed packages disappeared with the container. There was no systemd or sshd. Ports had to be decided upfront.
+First, I have been using coding agents more and more. I want to let them work on their own, install packages and try things without giving them access to my whole home folder.
 
-I also started using coding agents more, and didn't want them touching my whole home folder.
+Second, I frequently need to test code from my research projects, Floability and TaskVine. That code usually runs on HPC frontends, so I need a platform that behaves like a full Linux machine before I move anything to a real cluster.
+
+I tried Docker with `docker run -it`, and later VS Code devcontainers, mostly because I already had them installed. They worked, but neither felt like a real machine. Installed packages disappeared with the container. There was no systemd or sshd.
 
 I asked Claude what my options were, and it pointed me to [Lima](https://lima-vm.io). I had heard the name but never tried it. Two minutes after installing, I had an Ubuntu VM.
 
@@ -35,48 +37,6 @@ limactl delete ubuntu-vm   # remove completely
 ```
 
 Stopping a VM keeps everything. My packages and conda environments are still there the next day.
-
-## Testing research code
-
-By default, Lima mounts your Mac home folder read-only. I made my project folder writable by editing the VM config once:
-
-```bash
-limactl stop ubuntu-vm
-limactl edit ubuntu-vm
-```
-
-```yaml
-mounts:
-  - location: "~/projects"
-    writable: true
-```
-
-```bash
-limactl start ubuntu-vm
-```
-
-`~/projects` now shows up at the same path inside the VM. I edit on the Mac and run in Linux.
-
-Inside the VM, I installed Miniforge and created an environment once:
-
-```bash
-conda create -n tv -c conda-forge python ndcctools
-conda activate tv
-```
-
-I didn't expect this: ports forward automatically. I started Jupyter in the VM, opened `localhost:8888` on my Mac, and it was there. Same with my TaskVine manager.
-
-```bash
-jupyter lab --no-browser --port 8888
-```
-
-For VS Code, I added one line to the top of `~/.ssh/config`:
-
-```
-Include ~/.lima/*/ssh.config
-```
-
-Then **Remote-SSH: Connect to Host** and pick `lima-ubuntu-vm`. The editor runs on my Mac. The terminal and Python run in the VM.
 
 ## Sandboxing coding agents
 
@@ -109,6 +69,48 @@ My work in `~/agent-work` lives on the Mac, so it survives the reset.
 
 Two caveats. The VM still has network access. And the agent can still change or delete files in the shared folder, so I use git there.
 
+## Testing research code
+
+By default, Lima mounts your Mac home folder read-only. I made my project folder writable by editing the VM config once:
+
+```bash
+limactl stop ubuntu-vm
+limactl edit ubuntu-vm
+```
+
+```yaml
+mounts:
+  - location: "~/projects"
+    writable: true
+```
+
+```bash
+limactl start ubuntu-vm
+```
+
+`~/projects` now shows up at the same path inside the VM. I edit on the Mac and run in Linux.
+
+Inside the VM, I installed Miniforge and created an environment once:
+
+```bash
+conda create -n tv -c conda-forge python ndcctools
+conda activate tv
+```
+
+Port forwarding starts automatically. I started Jupyter in the VM, opened `localhost:8888` on my Mac, and it was there. Same with my TaskVine manager.
+
+```bash
+jupyter lab --no-browser --port 8888
+```
+
+For VS Code, I added one line to the top of `~/.ssh/config`:
+
+```
+Include ~/.lima/*/ssh.config
+```
+
+Then **Remote-SSH: Connect to Host** and pick `lima-ubuntu-vm`. The editor runs on my Mac. The terminal and Python run in the VM.
+
 ---
 
-I still use containers for reproducible environments. But for testing and for agents, Lima is now my default. I wish I had tried it sooner. If you want WSL on a Mac, give it a try.
+I still use containers for reproducible environments. But for agents and for testing, Lima is now my default. I wish I had tried it sooner. If you want WSL on a Mac, give it a try.
