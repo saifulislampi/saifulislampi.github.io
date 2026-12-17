@@ -89,6 +89,85 @@
   }
 }
 
+// Page titles and introductory text. Keep the bibliography's own type scale.
+$text-ink: color-mix(in srgb, var(--global-text-color) 86%, var(--global-bg-color));
+$text-muted: color-mix(in srgb, var(--global-text-color) 60%, var(--global-bg-color));
+
+.post:not(:has(.publications)) > .post-header:has(.post-description) {
+  .post-title {
+    font-size: clamp(1.75rem, 4.4vw, 2.125rem);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: $text-ink;
+  }
+
+  .post-description {
+    color: $text-muted;
+    font-weight: 400;
+  }
+}
+
+.home {
+  .post-title {
+    font-size: clamp(2rem, 5vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    margin-bottom: 1.25rem;
+  }
+
+  > article > h2 {
+    margin-block: 1.5rem 0.625rem;
+    font-size: clamp(1.5rem, 3vw, 1.625rem);
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    color: $text-ink;
+  }
+}
+
+.home-bio p,
+.post-header:has(.post-description) + article > p {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.6;
+  color: $text-ink;
+  text-wrap: pretty;
+
+  a {
+    text-underline-offset: 0.15em;
+  }
+}
+
+.home .news,
+.archive {
+  th,
+  td {
+    vertical-align: baseline;
+    padding-inline-start: 0;
+    font-weight: 400;
+  }
+
+  th {
+    color: $text-muted;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    padding-inline-end: 1.25rem;
+    white-space: nowrap;
+  }
+}
+
+footer.sticky-bottom .container {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: $text-muted;
+  text-wrap: balance;
+
+  a {
+    white-space: nowrap;
+  }
+}
+
 // Shared blog typography
 $blog-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
 
@@ -97,8 +176,8 @@ $blog-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
   max-width: 45rem;
   margin-inline: auto;
   font-weight: 400;
-  --post-ink: color-mix(in srgb, var(--global-text-color) 86%, var(--global-bg-color));
-  --post-muted: color-mix(in srgb, var(--global-text-color) 60%, var(--global-bg-color));
+  --post-ink: #{$text-ink};
+  --post-muted: #{$text-muted};
 
   .post-header {
     padding-bottom: 1.5rem;
