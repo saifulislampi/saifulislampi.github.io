@@ -139,6 +139,10 @@ $text-muted: color-mix(in srgb, var(--global-text-color) 60%, var(--global-bg-co
   }
 }
 
+.home-bio p {
+  font-weight: 350;
+}
+
 .home .news,
 .archive {
   th,
