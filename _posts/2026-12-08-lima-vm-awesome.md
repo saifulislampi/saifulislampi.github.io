@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "I just started using Lima VM, and it is awesome"
+title: "Using Lima VM to sandbox coding agents on my Mac"
 date: 2026-12-08
 description: How I use a Linux VM on my Mac to sandbox coding agents and test HPC research code
 tags: lima linux macos agents
@@ -11,7 +11,7 @@ For a while now, I have wanted a simple Linux VM on my Mac for two jobs that con
 
 First, I have been using coding agents more and more. I want to let them work on their own, install packages and try things without giving them access to my whole home folder.
 
-Second, I frequently need to test code from my research projects, Floability and TaskVine. That code usually runs on HPC frontends, so I need a platform that behaves like a full Linux machine before I move anything to a real cluster.
+Second, I frequently need to test code from my research projects, [Floability](https://floability.readthedocs.io/en/stable/) and [TaskVine](https://ccl.cse.nd.edu/software/taskvine/). That code usually runs on HPC frontends, so I need a platform that behaves like a full Linux machine before I move anything to a real cluster.
 
 I tried Docker with `docker run -it`, and later VS Code devcontainers, mostly because I already had them installed. They worked, but neither felt like a real machine. Installed packages disappeared with the container. There was no systemd or sshd.
 
@@ -50,22 +50,34 @@ limactl start --name=agentbox --cpus=2 --memory=4 \
 
 `--mount-only` replaces the default home mount. `:w` makes the folder writable.
 
-Inside the VM:
+Open a shell in the VM:
 
 ```bash
 limactl shell agentbox
+```
+
+Inside the VM, the folder shows up at its full Mac path, `/Users/you/agent-work`. The VM has its own home folder, so `~` is different there. I add a symlink so the short path works in both places. This is optional:
+
+```bash
+ln -s /Users/you/agent-work ~/agent-work   # replace "you" with your Mac username
+```
+
+Then I install Claude Code and start it:
+
+```bash
 curl -fsSL https://claude.ai/install.sh | bash
-cd ~/agent-work/my-project
+cd ~/agent-work/my-project   # without the symlink, use the full path
 claude
 ```
 
-I let the agent install packages and break things. That is the whole point. I'd rather it break a VM than my laptop. If it makes a mess, I reset the VM:
+I let the agent install packages and break things. I'd rather it break a VM than my laptop. If it makes a mess, I reset the VM:
 
 ```bash
 limactl factory-reset agentbox
+limactl start agentbox
 ```
 
-My work in `~/agent-work` lives on the Mac, so it survives the reset.
+My work in `~/agent-work` lives on the Mac, so it survives the reset. Everything else in the VM is wiped, so I add the symlink, install Claude Code and log in again.
 
 Two caveats. The VM still has network access. And the agent can still change or delete files in the shared folder, so I use git there.
 
@@ -88,7 +100,13 @@ mounts:
 limactl start ubuntu-vm
 ```
 
-`~/projects` now shows up at the same path inside the VM. I edit on the Mac and run in Linux.
+My projects folder now shows up inside the VM at `/Users/you/projects`. I add the same kind of symlink here:
+
+```bash
+ln -s /Users/you/projects ~/projects
+```
+
+I edit on the Mac and run in Linux.
 
 Inside the VM, I installed Miniforge and created an environment once:
 
@@ -103,7 +121,7 @@ Port forwarding starts automatically. I started Jupyter in the VM, opened `local
 jupyter lab --no-browser --port 8888
 ```
 
-For VS Code, I added one line to the top of `~/.ssh/config`:
+For VS Code, I added one line to the top of `~/.ssh/config` on my Mac:
 
 ```
 Include ~/.lima/*/ssh.config
