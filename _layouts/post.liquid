@@ -1,0 +1,83 @@
+---
+layout: default
+---
+{% assign year = page.date | date: '%Y' %}
+{% assign url_beginning = page.url | slice: 0, 6 %}
+
+{% if page._styles %}
+  <style type="text/css">
+    {{ page._styles }}
+  </style>
+{% endif %}
+
+<div class="post blog-post">
+  <header class="post-header">
+    <p class="post-meta">
+      {% capture published %}<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time>{% endcapture %}
+      {% if url_beginning == '/blog/' %}
+        <a href="{{ year | prepend: '/blog/' | append: '/' | relative_url }}">{{ published }}</a>
+      {% else %}
+        {{ published }}
+      {% endif %}
+      {% for category in page.categories %}
+        &middot;
+        {% if url_beginning == '/blog/' %}
+          <a href="{{ category | slugify | prepend: '/blog/category/' | append: '/' | relative_url }}">{{ category }}</a>
+        {% else %}
+          {{ category }}
+        {% endif %}
+      {% endfor %}
+      {% if page.author %}by {{ page.author }}{% endif %}
+      {% assign last_date = page.last_modified_at | default: page.last_updated %}
+      {% if last_date %}&middot; Updated {{ last_date | date: '%B %-d, %Y' }}{% endif %}
+      {% if page.meta %}&middot; {{ page.meta }}{% endif %}
+    </p>
+    <h1 class="post-title">{{ page.title }}</h1>
+    {% if page.tags.size > 0 %}
+      <ul class="post-tags" aria-label="Tags">
+        {% for tag in page.tags %}
+          <li>
+            {% if url_beginning == '/blog/' %}
+              <a href="{{ tag | slugify | prepend: '/blog/tag/' | append: '/' | relative_url }}" rel="tag">{{ tag }}</a>
+            {% else %}
+              {{ tag }}
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </header>
+
+  <article class="post-content">
+    {% if page.toc and page.toc.beginning %}
+      <div id="table-of-contents">
+        {% toc %}
+      </div>
+      <hr>
+    {% endif %}
+    <div id="markdown-content">
+      {{ content }}
+    </div>
+  </article>
+
+  {% if page.citation %}
+    {% include citation.liquid %}
+  {% endif %}
+
+  {% if page.related_publications %}
+    <h2>References</h2>
+    <div class="publications">
+      {% bibliography --group_by none --cited_in_order %}
+    </div>
+  {% endif %}
+
+  {% if site.related_blog_posts and site.related_blog_posts.enabled %}
+    {% if page.related_posts == null or page.related_posts %}
+      {% include related_posts.liquid %}
+    {% endif %}
+  {% endif %}
+
+  {% if site.plugins contains 'al_comments' %}
+    {% include plugins/al_comments.liquid %}
+  {% endif %}
+</div>

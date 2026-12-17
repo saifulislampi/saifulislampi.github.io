@@ -22,10 +22,17 @@ overrides:
     upstream_sha256: "0871ab2e3315fc4c9dd5b9706cbd2129fcefa27003f60dfcc882f2aee23b247c"
     local_sha256: 6e457d9ff0b4f6d01e80fd6033571b83eff76e259d2418f21997e93cf4322d11
     acknowledged_at: "2026-10-02"
+  _layouts/post.liquid:
+    owner: al_folio_core
+    gem_version: 1.0.15
+    upstream_path: _layouts/post.liquid
+    upstream_sha256: b70376c20e97692e319650efd8db6e224439f4ea3257bc32a04b3299d54ad94b
+    local_sha256: 7852a11dc9a65fc02f42f704571fac4bd206d820f7fbecd1f8f37313949ce74d
+    acknowledged_at: "2026-12-17"
   assets/css/main.scss:
     owner: al_folio_core
     gem_version: 1.0.15
     upstream_path: assets/css/main.scss
     upstream_sha256: 437c6c911c596391413e435dc0ea7095e682e85c572c1fd3fff69f9597455b3e
-    local_sha256: 4bdc4a5affe826a041cf7bbe9b4a7838943651aac9e626ffea02eec78f6d799d
-    acknowledged_at: "2026-10-02"
+    local_sha256: af68e425d0d0beb8743ef11cb1f10fb2cea767d33b708abdd8d7b2add1f89624
+    acknowledged_at: "2026-12-17"
