@@ -34,6 +34,61 @@
 @use "teachings";
 @use "typograms";
 
+// Site header
+#navbar {
+  font-weight: 400;
+  opacity: 1;
+
+  .nav-item.active > .nav-link {
+    font-weight: 500;
+  }
+
+  :is(a, button):focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+  }
+
+  #search-toggle .nav-link {
+    font-size: 0.875rem;
+    line-height: 1.5rem;
+    text-transform: capitalize;
+  }
+
+  @media (min-width: 576px) {
+    .nav-link {
+      padding-inline: clamp(0.3125rem, 2vw - 0.4375rem, 0.6875rem);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    max-height: 100dvh;
+    overflow-y: auto;
+
+    .navbar-toggler {
+      min-height: 2.5rem;
+    }
+
+    .navbar-menu-list {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+
+    .nav-item:has(> .nav-link) {
+      grid-column: 1 / -1;
+    }
+
+    .nav-link {
+      padding-block: 0.625rem;
+    }
+
+    #light-toggle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+  }
+}
+
 // Shared blog typography
 $blog-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
 
