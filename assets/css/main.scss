@@ -342,6 +342,7 @@ $blog-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
     pre,
     code {
       font-family: "Roboto Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-weight: 450;
       font-variant-ligatures: none;
     }
 
@@ -392,17 +393,19 @@ $blog-serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
       font-size: clamp(0.84375rem, 0.8rem + 0.15vw, 0.90625rem);
       line-height: 1.7;
 
+      code span {
+        font-weight: inherit;
+      }
+
       code,
       .o,
       .pi {
         color: var(--post-ink);
-        font-weight: 400;
       }
 
       .nt,
       .na {
         color: light-dark(#255d98, #93c5fd);
-        font-weight: 400;
       }
 
       .nb,
